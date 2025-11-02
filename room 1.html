@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Room 1: The Encrypted Vault</title>
+  <link rel="stylesheet" href="room.css">
+  <script>
+    // Prevent navigation using history manipulation and browser events
+    (function() {
+      let navigationAttempts = 0;
+      const MAX_ATTEMPTS = 3;
+
+      function blockNavigation() {
+        navigationAttempts++;
+        if (navigationAttempts >= MAX_ATTEMPTS) {
+          alert('WARNING: Multiple escape attempts detected! The system will now lock you in.');
+        } else {
+          alert('Access Denied! You cannot escape this room.');
+        }
+        window.history.pushState(null, '', window.location.pathname);
+      }
+
+      // Initialize history state
+      function initializeHistoryState() {
+        history.pushState(null, '', window.location.pathname);
+        history.pushState(null, '', window.location.pathname);
+        history.pushState(null, '', window.location.pathname);
+      }
+
+      // Block back/forward navigation
+      window.addEventListener('popstate', function(event) {
+        event.preventDefault();
+        event.stopPropagation();
+        blockNavigation();
+      }, true);
+
+      // Block right-click context menu
+      document.addEventListener('contextmenu', function(event) {
+        event.preventDefault();
+        return false;
+      });
+
+      // Initialize when DOM is ready
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initializeHistoryState);
+      } else {
+        initializeHistoryState();
+      }
+    })();
+  </script>
+</head>
+<body>
+  <!-- Timer with flip animation -->
+  <div id="timer-container">
+    <div class="timer-label">TIME REMAINING</div>
+    <div class="timer-display">
+      <div class="flip-card minutes-tens">
+        <div class="top">0</div>
+        <div class="bottom">0</div>
+      </div>
+      <div class="flip-card minutes-ones">
+        <div class="top">3</div>
+        <div class="bottom">3</div>
+      </div>
+      <div class="timer-separator">:</div>
+      <div class="flip-card seconds-tens">
+        <div class="top">0</div>
+        <div class="bottom">0</div>
+      </div>
+      <div class="flip-card seconds-ones">
+        <div class="top">0</div>
+        <div class="bottom">0</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game Over Alert -->
+  <div id="game-over-container">
+    <div id="game-over-box">
+      <h2>TIME'S UP!</h2>
+      <p>The security system has detected your presence and the room is now locked. The artifact remains secure behind its encrypted vault.</p>
+      <button id="home-button" onclick="goToHomePage()">Return to Base</button>
+    </div>
+  </div>
+  <!-- Challenge Container -->
+  <div id="container">
+    <h1>Room 1: The Encrypted Vault</h1>
+    <p>You are in a mysterious vault. To unlock the ancient artifact, crack the password generator below:</p>
+
+    <!-- Password Generator Challenge -->
+    <div>
+      <h2>Crack the Password Generator</h2>
+      <p>Analyze the Python code to determine the generated password for the artifact's protective case:</p>
+      <pre>
+import random
+
+def generate_artifact_password():
+    artifacts = ["Phoenix", "Dragon", "Griffin", "Sphinx"]
+    years = ["2023", "1999", "1987", "1975"]
+    symbols = ["!", "@", "#", "$"]
+    
+    password = random.choice(artifacts) + random.choice(years) + random.choice(symbols)
+    return password
+
+print("Artifact Password:", generate_artifact_password())</pre>
+      <button onclick="runCode()">Run Code Sample</button>
+      <div id="output"></div>
+      <input type="text" id="passwordInput" placeholder="Enter the generated password">
+      <button onclick="checkPassword()">Submit</button>
+      <div id="passwordMessage" class="message"></div>
+    </div>
+  </div>
+
+  <!-- Three.js 3D Room -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="room.js"></script>
+  
+</body>
+</html>

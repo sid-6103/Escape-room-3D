@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Escape Room Rules</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap');
+        body {
+            margin: 0;
+            overflow: hidden;
+            font-family: 'Orbitron', sans-serif;
+            background: #000;
+        }
+        .homepage {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            z-index: 1;
+        }
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            display: block;
+        }
+        .overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, rgba(255, 0, 0, 0.2) 0%, rgba(0, 0, 0, 0.8) 90%);
+            z-index: -1;
+            pointer-events: none;
+        }
+        .css-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -3;
+            background: linear-gradient(125deg, #000000, #330000, #000033);
+            background-size: 400% 400%;
+            animation: gradient 15s ease infinite;
+        }
+        .curved-lines {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            overflow: hidden;
+            display: block;
+        }
+        .curved-line {
+            position: absolute;
+            width: 100%;
+            height: 1px;
+            background: linear-gradient(to right, transparent, rgba(255, 0, 0, 0.5), transparent);
+            transform-origin: center;
+            opacity: 0.3;
+        }
+        .curved-line:nth-child(1) {
+            top: 20%;
+            transform: translateY(-50%) rotate(0deg) translateZ(0);
+            animation: wave1 4s ease-in-out infinite alternate;
+        }
+        .curved-line:nth-child(2) {
+            top: 30%;
+            transform: translateY(-50%) rotate(0deg) translateZ(0);
+            animation: wave2 6s ease-in-out infinite alternate;
+            background: linear-gradient(to right, transparent, rgba(0, 68, 255, 0.5), transparent);
+        }
+        .curved-line:nth-child(3) {
+            top: 50%;
+            transform: translateY(-50%) rotate(0deg) translateZ(0);
+            animation: wave3 5s ease-in-out infinite alternate;
+        }
+        .curved-line:nth-child(4) {
+            top: 70%;
+            transform: translateY(-50%) rotate(0deg) translateZ(0);
+            animation: wave2 7s ease-in-out infinite alternate;
+            background: linear-gradient(to right, transparent, rgba(0, 68, 255, 0.5), transparent);
+        }
+        .curved-line:nth-child(5) {
+            top: 80%;
+            transform: translateY(-50%) rotate(0deg) translateZ(0);
+            animation: wave1 4.5s ease-in-out infinite alternate;
+        }
+        @keyframes wave1 {
+            0% { transform: translateY(-50%) perspective(1000px) rotateX(10deg) translateZ(0); }
+            100% { transform: translateY(-50%) perspective(1000px) rotateX(-10deg) translateZ(0); }
+        }
+        @keyframes wave2 {
+            0% { transform: translateY(-50%) perspective(1000px) rotateX(-5deg) translateZ(0); }
+            100% { transform: translateY(-50%) perspective(1000px) rotateX(15deg) translateZ(0); }
+        }
+        @keyframes wave3 {
+            0% { transform: translateY(-50%) perspective(1000px) rotateX(0deg) translateZ(0); }
+            100% { transform: translateY(-50%) perspective(1000px) rotateX(10deg) translateZ(0); }
+        }
+        .title {
+            color: red;
+            font-size: 4rem;
+            text-shadow: 0 0 15px red, 0 0 30px rgba(255, 0, 0, 0.6);
+            margin-bottom: 50px;
+            margin-top: -65px;
+            letter-spacing: 3px;
+            animation: pulse 3s infinite;
+        }
+        .rules-container {
+            background: rgba(207, 148, 148, 0.7);
+            
+            border: 2px solid rgba(255, 0, 0, 0.5);
+            border-radius: 15px;
+            padding: 30px;
+            max-width: 800px;
+            margin: 20px;
+            margin-bottom: 50px;
+            margin-top: -20px;
+            backdrop-filter: blur(5px);
+            box-shadow: 0 0 20px rgba(255, 0, 0, 0.3);
+        }
+        .rules-list {
+            color: white;
+            text-align: left;
+            font-size: 1.2rem;
+            line-height: 1.8;
+            margin: 0;
+            padding-left: 25px;
+        }
+        .rules-list li {
+            margin-bottom: 15px;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+        }
+        .button-container {
+            display: flex;
+            gap: 20px;
+            margin-top: -30px;
+        }
+        .nav-btn {
+            padding: 12px 30px;
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: white;
+            background: linear-gradient(135deg, #ff3333, #cc0000);
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 0 20px rgba(255, 0, 0, 0.5);
+            position: relative;
+            overflow: hidden;
+            font-family: 'Orbitron', sans-serif;
+        }
+        .nav-btn:hover {
+            background: linear-gradient(135deg, #ff0000, #990000);
+            box-shadow: 0 0 30px rgba(255, 0, 0, 0.8);
+            transform: translateY(-3px);
+        }
+        .nav-btn:before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(to right, rgba(255,255,255,0) 0%, rgba(255,255,255,0.3) 50%, rgba(255,255,255,0) 100%);
+            transform: rotate(45deg);
+            animation: shine 3s infinite;
+        }
+        @keyframes shine {
+            0% { left: -50%; }
+            100% { left: 150%; }
+        }
+        @keyframes pulse {
+            0% { text-shadow: 0 0 15px red, 0 0 30px rgba(255, 0, 0, 0.6); }
+            50% { text-shadow: 0 0 30px red, 0 0 60px rgba(255, 0, 0, 0.8); }
+            100% { text-shadow: 0 0 15px red, 0 0 30px rgba(255, 0, 0, 0.6); }
+        }
+        @keyframes gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+    </style>
+</head>
+<body>
+    <!-- CSS Fallback Background -->
+    <div class="css-background"></div>
+    <div class="curved-lines">
+        <div class="curved-line"></div>
+        <div class="curved-line"></div>
+        <div class="curved-line"></div>
+        <div class="curved-line"></div>
+        <div class="curved-line"></div>
+    </div>
+    
+    <!-- Three.js Canvas -->
+    <canvas id="bg-canvas"></canvas>
+    
+    <!-- Status indicator for debugging -->
+    <div id="status">Using CSS fallback animation</div>
+    
+    <!-- Main Content -->
+    <div class="homepage">
+        <div class="overlay"></div>
+        <h1 class="title">Game Rules</h1>
+        <div class="rules-container">
+            <ul class="rules-list">
+                <li>Participants have to solve all the challenges to escape the room</li>
+                <li>Participants are not allowed to use Google, Chat GPT, or any other websites</li>
+                <li>If a participant couldn't solve a challenge, he/she will be eliminated</li>
+                <li>Each participant has a fixed time to escape the room</li>
+                <li>Participants must use logical thinking, coding, and technology knowledge to solve puzzles</li>
+                <li>No external devices (phones, laptops) allowed unless provided by the organizers</li>
+            </ul>
+        </div>
+        <div class="button-container">
+            <button class="nav-btn" onclick="window.location.href='index.html'">Enter the room</button>
+        </div>
+    </div>
+
+    <!-- Load Three.js -->
+    <script src="https://unpkg.com/three@0.128.0/build/three.min.js"></script>
+    <!-- Post-processing effects -->
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+    <script>
+        // Status display function for debugging
+        function updateStatus(message) {
+            const status = document.getElementById('status');
+            if (status) {
+                status.textContent = message;
+                status.style.display = 'block';
+            }
+            console.log(message);
+        }
+
+        function checkWebGLSupport() {
+            try {
+                const canvas = document.createElement('canvas');
+                return !!(window.WebGLRenderingContext && 
+                    (canvas.getContext('webgl') || canvas.getContext('experimental-webgl')));
+            } catch (e) {
+                return false;
+            }
+        }
+        
+        // Enhanced Three.js background with curved lines
+        function initBackgroundWithCurves() {
+            updateStatus("Initializing Three.js background with curves...");
+            
+            // Make sure Three.js is loaded
+            if (typeof THREE === 'undefined') {
+                updateStatus("Three.js not loaded. Using CSS fallback.");
+                return;
+            }
+            
+            // Check WebGL support
+            if (!checkWebGLSupport()) {
+                updateStatus("WebGL not supported. Using CSS fallback.");
+                return;
+            }
+            
+            try {
+                // Basic Three.js setup
+                const scene = new THREE.Scene();
+                const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+                const canvas = document.getElementById('bg-canvas');
+                
+                if (!canvas) {
+                    updateStatus("Canvas element not found");
+                    return;
+                }
+                
+                const renderer = new THREE.WebGLRenderer({ 
+                    canvas: canvas,
+                    antialias: true,
+                    alpha: true
+                });
+                renderer.setSize(window.innerWidth, window.innerHeight);
+                renderer.setClearColor(0x000000, 1);
+                
+                // Clock for animations
+                const clock = new THREE.Clock();
+                
+                // Position camera
+                camera.position.z = 20;
+                camera.position.y = 5;
+                camera.rotation.x = -0.2;
+                
+                // Wave lines storage
+                const waves = [];
+                
+                // Create curved wave forms
+                function createCurvedWaves() {
+                    const waveColors = [
+                        0xff0000, // Red
+                        0x0044ff, // Blue
+                        0xaa00ff, // Purple
+                        0xff00ff  // Magenta
+                    ];
+                    
+                    // Create horizontal waves (simplified)
+                    for (let w = 0; w < 2; w++) {
+                        for (let i = 0; i < 5; i++) {
+                            const waveGeometry = new THREE.BufferGeometry();
+                            const pointsPerWave = 50; // Lower value for better performance
+                            const positions = new Float32Array(pointsPerWave * 3);
+                            
+                            const yOffset = -10 + (i * 5); // Vertical spacing
+                            const colorIndex = (w + i) % waveColors.length;
+                            const waveAmplitude = 1 + (w * 0.5);
+                            const waveFrequency = 0.1 + (w * 0.05);
+                            const wavePhase = w * 0.3 + i * 0.2; // Store phase locally
+                            
+                            // Generate curve points
+                            for (let j = 0; j < pointsPerWave; j++) {
+                                const x = (j / (pointsPerWave - 1)) * 60 - 30; // -30 to 30
+                                
+                                // Initial wave shape with local phase
+                                const y = yOffset + Math.sin(x * waveFrequency + wavePhase) * waveAmplitude;
+                                const z = -5 + Math.cos(x * waveFrequency * 0.5 + wavePhase) * waveAmplitude;
+                                
+                                const index = j * 3;
+                                positions[index] = x;
+                                positions[index + 1] = y;
+                                positions[index + 2] = z;
+                            }
+                            
+                            waveGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+                            
+                            // Create line material
+                            const waveMaterial = new THREE.LineBasicMaterial({
+                                color: waveColors[colorIndex],
+                                transparent: true,
+                                opacity: 0.6
+                            });
+                            
+                            // Create curve
+                            const line = new THREE.Line(waveGeometry, waveMaterial);
+                            scene.add(line);
+                            
+                            // Store wave data for animation (with phase included)
+                            waves.push({
+                                line: line,
+                                originalPositions: positions.slice(),
+                                amplitude: waveAmplitude,
+                                frequency: waveFrequency,
+                                phase: wavePhase,
+                                speed: 0.6 + Math.random() * 0.6
+                            });
+                        }
+                    }
+                }
+                
+                // Create grid
+                const gridSize = 40;
+                const gridDivisions = 40;
+                const grid = new THREE.GridHelper(gridSize, gridDivisions, 0xff0000, 0x111111);
+                grid.position.y = -5;
+                grid.material.opacity = 0.3;
+                grid.material.transparent = true;
+                scene.add(grid);
+                
+                // Create particles
+                const particleGeometry = new THREE.BufferGeometry();
+                const particleCount = 1000;
+                const posArray = new Float32Array(particleCount * 3);
+                
+                for(let i = 0; i < particleCount * 3; i += 3) {
+                    posArray[i] = (Math.random() - 0.5) * 80;
+                    posArray[i+1] = (Math.random() - 0.5) * 80;
+                    posArray[i+2] = (Math.random() - 0.5) * 80;
+                }
+                
+                particleGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+                
+                const particleMaterial = new THREE.PointsMaterial({
+                    size: 0.3,
+                    color: 0xff0000,
+                    transparent: true,
+                    opacity: 0.8
+                });
+                
+                const particles = new THREE.Points(particleGeometry, particleMaterial);
+                scene.add(particles);
+                
+                // Add lights
+                const ambientLight = new THREE.AmbientLight(0x222222);
+                scene.add(ambientLight);
+                
+                const redLight = new THREE.PointLight(0xff0000, 2, 50);
+                redLight.position.set(0, 5, 5);
+                scene.add(redLight);
+                
+                const blueLight = new THREE.PointLight(0x0044ff, 1, 50);
+                blueLight.position.set(-10, 0, 5);
+                scene.add(blueLight);
+                
+                // Create the wave forms
+                createCurvedWaves();
+                
+                // Animation loop
+                function animate() {
+                    requestAnimationFrame(animate);
+                    
+                    try {
+                        const elapsedTime = clock.getElapsedTime();
+                        
+                        // Rotate grid
+                        grid.rotation.y += 0.002;
+                        
+                        // Move particles
+                        particles.rotation.y += 0.0005;
+                        particles.rotation.x += 0.0002;
+                        
+                        // Animate wave forms
+                        waves.forEach(wave => {
+                            const positions = wave.line.geometry.attributes.position.array;
+                            const original = wave.originalPositions;
+                            
+                            for (let i = 0; i < positions.length; i += 3) {
+                                // Only horizontal wave animation now
+                                const x = original[i];
+                                const animPhase = elapsedTime * wave.speed;
+                                
+                                positions[i + 1] = original[i + 1] + Math.sin(x * wave.frequency + animPhase) * wave.amplitude * 0.3;
+                                positions[i + 2] = original[i + 2] + Math.cos(x * wave.frequency * 0.5 + animPhase) * wave.amplitude * 0.2;
+                            }
+                            
+                            wave.line.geometry.attributes.position.needsUpdate = true;
+                        });
+                        
+                        // Render scene
+                        renderer.render(scene, camera);
+                        
+                        // If everything is working, hide the CSS fallback
+                        document.querySelector('.curved-lines').style.display = 'none';
+                        updateStatus("Three.js animation running");
+                    } catch (e) {
+                        console.error("Error in animation loop:", e);
+                        document.querySelector('.curved-lines').style.display = 'block';
+                    }
+                }
+                
+                // Handle window resize
+                window.addEventListener('resize', function() {
+                    camera.aspect = window.innerWidth / window.innerHeight;
+                    camera.updateProjectionMatrix();
+                    renderer.setSize(window.innerWidth, window.innerHeight);
+                });
+                
+                // Start animation
+                animate();
+                updateStatus("Three.js background with curves initialized successfully");
+                
+            } catch (e) {
+                updateStatus("Error initializing Three.js: " + e.message);
+                document.querySelector('.curved-lines').style.display = 'block';
+            }
+        }
+        
+        // Initialize when the page is fully loaded
+        window.addEventListener('load', initBackgroundWithCurves);
+        
+        // Fallback in case of any issues with Three.js
+        window.addEventListener('error', function(event) {
+            if (event.message.includes('three') || event.message.includes('WebGL')) {
+                updateStatus("Three.js error detected, using CSS fallback");
+                document.getElementById('bg-canvas').style.display = 'none';
+                document.querySelector('.curved-lines').style.display = 'block';
+            }
+        });
+    </script>
+</body>
+</html>

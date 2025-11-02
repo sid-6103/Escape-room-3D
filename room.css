@@ -1,0 +1,282 @@
+ body {
+      margin: 0;
+      overflow: hidden;
+      font-family: Arial, sans-serif;
+      color: #ffffff;
+    }
+    #container {
+      position: absolute;
+      top: 50%;
+      left: 55%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      background: linear-gradient(135deg, rgba(0,0,0,0.8) 0%, rgba(0,102,255,0.2) 100%);
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 20px rgba(0,255,255,0.3);
+      backdrop-filter: blur(5px);
+      z-index: 1;
+    }
+    h1 {
+      color: #00ffff;
+      text-shadow: 0 0 10px rgba(0,255,255,0.5);
+      font-family: 'Arial', sans-serif;
+      letter-spacing: 2px;
+      margin-bottom: 20px;
+    }
+    input[type="text"] {
+      background: rgba(0,0,0,0.5);
+      border: 1px solid #00ffff;
+      color: #00ffff;
+      padding: 12px;
+      border-radius: 25px;
+      transition: all 0.3s ease;
+      width: 100%;
+      margin-top: 10px;
+    }
+    input[type="text"]:focus {
+      box-shadow: 0 0 15px rgba(0,255,255,0.3);
+      outline: none;
+    }
+    button {
+      background: linear-gradient(45deg, #006699, #00ffff);
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 25px;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      transition: all 0.3s ease;
+      box-shadow: 0 0 15px rgba(0,255,255,0.3);
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    button:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 25px rgba(0,255,255,0.5);
+      background: linear-gradient(45deg, #00ffff, #006699);
+    }
+    .message {
+      margin-top: 10px;
+      font-weight: bold;
+    }
+    .success {
+      color: #00ff00;
+      text-shadow: 0 0 10px rgba(0,255,0,0.5);
+    }
+    .error {
+      color: #ff0000;
+      text-shadow: 0 0 10px rgba(255,0,0,0.5);
+    }
+    pre {
+      background: rgba(0,0,0,0.7);
+      border: 1px solid #00ffff;
+      border-radius: 10px;
+      padding: 20px;
+      font-family: 'Courier New', monospace;
+      color: #00ffff;
+      box-shadow: inset 0 0 10px rgba(0,255,255,0.2);
+      overflow-x: auto;
+    }
+    #output {
+      background-color: rgba(51, 51, 51, 0.8);
+      padding: 10px;
+      border-radius: 5px;
+      margin-top: 10px;
+      text-align: left;
+      display: none;
+    }
+
+    /* Timer Styles */
+    #timer-container {
+      position: fixed;
+      top: 10px;
+      left: 10px;
+      z-index: 1000;
+      background: linear-gradient(135deg, rgba(0,0,0,0.8) 0%, rgba(0,102,255,0.2) 100%);
+      border: 2px solid #00ffff;
+      border-radius: 10px;
+      padding: 10px 15px;
+      box-shadow: 0 0 20px rgba(0,255,255,0.5);
+      font-family: 'Arial', sans-serif;
+      color: #00ffff;
+      text-shadow: 0 0 5px rgba(0,255,255,0.5);
+    }
+
+    .timer-label {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-bottom: 5px;
+      text-align: center;
+    }
+
+    .timer-display {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .flip-card {
+      position: relative;
+      width: 40px;
+      height: 60px;
+      margin: 0 2px;
+      perspective: 400px;
+      background: rgba(0,0,0,0.7);
+      border: 1px solid #00ffff;
+      border-radius: 5px;
+      overflow: hidden;
+    }
+
+    .flip-card .top,
+    .flip-card .bottom {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 48px;
+      font-weight: bold;
+      color: #ffffff;
+      background: transparent;
+      transition: transform 0.6s cubic-bezier(.15,.45,.28,1);
+      backface-visibility: hidden;
+    }
+
+    .flip-card .top {
+      top: 0;
+      z-index: 2;
+    }
+
+    .flip-card .bottom {
+      top: 0;
+      z-index: 1;
+      transform: rotateX(180deg);
+    }
+
+    /* Single number flip animation */
+    .flip-card.flipping .top {
+      transform: rotateX(-90deg);
+      z-index: 1;
+    }
+
+    .flip-card.flipping .bottom {
+      transform: rotateX(0deg);
+      z-index: 2;
+    }
+
+    /* Add flash animation for timer warning */
+    @keyframes flash {
+      0% { box-shadow: 0 0 20px rgba(255,0,102,0.5); }
+      100% { box-shadow: 0 0 40px rgba(255,0,102,0.8); }
+    }
+
+    /* Red warning effect for numbers when time is low */
+    .flip-card.warning .top,
+    .flip-card.warning .bottom {
+      color: #ff0066 !important;
+      text-shadow: 0 0 10px rgba(255,0,102,0.8) !important;
+      animation: numberFlash 0.5s infinite alternate;
+    }
+
+    @keyframes numberFlash {
+      0% { 
+        color: #ff0066;
+        text-shadow: 0 0 10px rgba(255,0,102,0.8);
+      }
+      100% { 
+        color: #ff3399;
+        text-shadow: 0 0 20px rgba(255,0,102,1);
+      }
+    }
+
+    .timer-separator {
+      font-size: 36px;
+      margin: 0 5px;
+      color: #00ffff;
+      text-shadow: 0 0 10px rgba(0,255,255,0.8);
+    }
+
+    #instructions {
+      background: linear-gradient(135deg, rgba(0,0,0,0.8) 0%, rgba(0,102,255,0.2) 100%);
+      border: 1px solid #00ffff;
+      box-shadow: 0 0 15px rgba(0,255,255,0.3);
+      backdrop-filter: blur(5px);
+    }
+
+    /* Game Over Alert Styles */
+    #game-over-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.8);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.5s ease, visibility 0.5s ease;
+    }
+
+    #game-over-box {
+      background: linear-gradient(135deg, rgba(0,0,0,0.9) 0%, rgba(0,102,255,0.3) 100%);
+      border: 3px solid #ff0066;
+      border-radius: 15px;
+      padding: 30px;
+      text-align: center;
+      box-shadow: 0 0 30px rgba(255,0,102,0.5);
+      max-width: 500px;
+      transform: scale(0.8);
+      transition: transform 0.5s ease;
+    }
+
+    #game-over-container.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    #game-over-container.active #game-over-box {
+      transform: scale(1);
+    }
+
+    #game-over-box h2 {
+      color: #ff0066;
+      font-size: 36px;
+      margin-bottom: 20px;
+      text-shadow: 0 0 10px rgba(255,0,102,0.5);
+      letter-spacing: 2px;
+    }
+
+    #game-over-box p {
+      color: #ffffff;
+      font-size: 18px;
+      margin-bottom: 30px;
+      line-height: 1.5;
+    }
+
+    #home-button {
+      background: linear-gradient(45deg, #990033, #ff0066);
+      color: white;
+      border: none;
+      padding: 15px 30px;
+      border-radius: 30px;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 0 15px rgba(255,0,102,0.3);
+      font-size: 16px;
+    }
+
+    #home-button:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 25px rgba(255,0,102,0.5);
+      background: linear-gradient(45deg, #ff0066, #990033);
+    }

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Escape Room - Room 2</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <link rel="stylesheet" href="room2.css">
+</head>
+<body>
+    <!-- Challenge Container -->
+    <div id="container">
+        <h2>Room 2: Sequence Puzzle</h2>
+        <p>Solve the sequence puzzle to unlock the door to the next room.</p>
+        
+        <div id="sequence-display">
+            <p>Identify the next number in the sequence:</p>
+            <div id="sequence-numbers" style="font-size: 24px; margin: 20px 0; letter-spacing: 5px;">3, 7, 15, 31, ?</div>
+        </div>
+        
+        <input type="text" id="passwordInput" placeholder="Enter the next number in the sequence">
+        <button onclick="checkPassword()">Submit Answer</button>
+        <div id="passwordMessage" class="message"></div>
+        
+        <div id="output"></div>
+    </div>
+    
+   <!-- Timer with flip animation -->
+   <div id="timer-container">
+    <div class="timer-label">TIME REMAINING</div>
+    <div class="timer-display">
+      <div class="flip-card minutes-tens">
+        <div class="top">0</div>
+        <div class="bottom">0</div>
+      </div>
+      <div class="flip-card minutes-ones">
+        <div class="top">0</div>
+        <div class="bottom">0</div>
+      </div>
+      <div class="timer-separator">:</div>
+      <div class="flip-card seconds-tens">
+        <div class="top">0</div>
+        <div class="bottom">0</div>
+      </div>
+      <div class="flip-card seconds-ones">
+        <div class="top">0</div>
+        <div class="bottom">0</div>
+      </div>
+    </div>
+  </div>
+    
+    <!-- Game Over Screen -->
+    <div id="game-over-container">
+        <h1>TIME'S UP!</h1>
+        <p>You failed to escape in time. The security system has locked you in permanently.</p>
+        <button onclick="goToHomePage()">Return to Main Menu</button>
+    </div>
+    
+    <script src="room2.js"></script>
+</body>
+</html> 

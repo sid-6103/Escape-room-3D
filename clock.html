@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flip Clock Countdown</title>
+    <style>
+        html { height: 100%; }
+        body { 
+            min-height: 100%;
+            margin: 0;
+            overflow: hidden;
+            font-family: 'Arial', sans-serif;
+            color: #ffffff;
+            background: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .flip-clock {
+            text-align: center;
+            perspective: 400px;
+            background: linear-gradient(135deg, rgba(0,0,0,0.9) 0%, rgba(0,102,255,0.3) 100%);
+            border: 2px solid #00ffff;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 0 30px rgba(0,255,255,0.6);
+            backdrop-filter: blur(10px);
+        }
+
+        .flip-clock__piece {
+            display: inline-block;
+            margin: 0 10px;
+            vertical-align: top;
+        }
+
+        .flip-clock__slot {
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 15px;
+            text-align: center;
+            color: #00ffff;
+            text-shadow: 0 0 10px rgba(0,255,255,0.8);
+            font-weight: bold;
+        }
+
+        .card {
+            display: block;
+            position: relative; 
+            padding-bottom: 0.72em;
+            font-size: 48px;
+            line-height: 0.95;
+            width: 60px;
+            height: 80px;
+            margin: 0 auto;
+        }
+
+        .card__top,
+        .card__bottom,
+        .card__back::before,
+        .card__back::after {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 0.72em;
+            color: #ffffff;
+            background: rgba(0,0,0,0.8);
+            padding: 0.25em 0.25em;
+            border-radius: 0.15em 0.15em 0 0;
+            backface-visibility: hidden;
+            transform-style: preserve-3d;
+            width: 1.8em;
+            transform: translateZ(0);
+            border: 1px solid #00ffff;
+            box-sizing: border-box;
+            font-weight: bold;
+            text-shadow: 0 0 5px rgba(255,255,255,0.5);
+        }
+
+        .card__bottom { 
+            color: #ffffff;
+            position: absolute;
+            top: 50%;
+            left: 0;
+            border-top: 1px solid #00ffff;
+            background: rgba(0,0,0,0.8); 
+            border-radius: 0 0 0.15em 0.15em; 
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .card__bottom::after {
+            display: block;
+            margin-top: -0.72em;
+        }
+
+        .card__back::before,
+        .card__bottom::after {
+            content: attr(data-value);
+        }
+
+        .card__back {
+            position: absolute;
+            top: 0;
+            height: 100%;
+            left: 0%;
+            pointer-events: none;
+        }
+
+        .card__back::before {
+            position: relative;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .flip .card__back::before {
+            animation: flipTop 0.3s cubic-bezier(.37,.01,.94,.35);
+            animation-fill-mode: both;
+            transform-origin: center bottom;
+        }
+
+        .flip .card__back .card__bottom {
+            transform-origin: center top;
+            animation-fill-mode: both;
+            animation: flipBottom 0.6s cubic-bezier(.15,.45,.28,1);
+        }
+
+        @keyframes flipTop {
+            0% {
+                transform: rotateX(0deg);
+                z-index: 2;
+            }
+            0%, 99% {
+                opacity: 0.99;
+            }
+            100% {
+                transform: rotateX(-90deg);
+                opacity: 0;
+            }
+        }
+
+        @keyframes flipBottom {
+            0%, 50% {
+                z-index: -1;
+                transform: rotateX(90deg);
+                opacity: 0;
+            }
+            51% {
+                opacity: 0.99;
+            }
+            100% {
+                opacity: 0.99;
+                transform: rotateX(0deg);
+                z-index: 5;
+            }
+        }
+
+        /* Add some breathing animation to the clock */
+        .flip-clock {
+            animation: breathe 3s ease-in-out infinite;
+        }
+
+        @keyframes breathe {
+            0%, 100% { 
+                box-shadow: 0 0 30px rgba(0,255,255,0.6);
+                transform: scale(1);
+            }
+            50% { 
+                box-shadow: 0 0 50px rgba(0,255,255,0.8);
+                transform: scale(1.02);
+            }
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .flip-clock {
+                padding: 20px;
+            }
+            
+            .flip-clock__piece {
+                margin: 0 5px;
+            }
+            
+            .card {
+                width: 50px;
+                height: 70px;
+                font-size: 36px;
+            }
+            
+            .flip-clock__slot {
+                font-size: 12px;
+                margin-bottom: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <script>
+        // Enhanced flip clock functionality
+        function CountdownTracker(label, value) {
+            var el = document.createElement('span');
+            el.className = 'flip-clock__piece';
+            el.innerHTML = '<b class="flip-clock__card card"><b class="card__top"></b><b class="card__bottom"></b><b class="card__back"><b class="card__bottom"></b></b></b>' + 
+                '<span class="flip-clock__slot">' + label + '</span>';
+
+            this.el = el;
+            var top = el.querySelector('.card__top'),
+                bottom = el.querySelector('.card__bottom'),
+                back = el.querySelector('.card__back'),
+                backBottom = el.querySelector('.card__back .card__bottom');
+
+            this.update = function(val) {
+                val = ('0' + val).slice(-2);
+                if (val !== this.currentValue) {
+                    if (this.currentValue >= 0) {
+                        back.setAttribute('data-value', this.currentValue);
+                        bottom.setAttribute('data-value', this.currentValue);
+                    }
+                    this.currentValue = val;
+                    top.innerText = this.currentValue;
+                    backBottom.setAttribute('data-value', this.currentValue);
+
+                    this.el.classList.remove('flip');
+                    void this.el.offsetWidth;
+                    this.el.classList.add('flip');
+                }
+            }
+            
+            this.update(value);
+        }
+
+        function getTimeRemaining(endtime) {
+            var t = Date.parse(endtime) - Date.parse(new Date());
+            return {
+                'Total': t,
+                'Days': Math.floor(t / (1000 * 60 * 60 * 24)),
+                'Hours': Math.floor((t / (1000 * 60 * 60)) % 24),
+                'Minutes': Math.floor((t / 1000 / 60) % 60),
+                'Seconds': Math.floor((t / 1000) % 60)
+            };
+        }
+
+        function getTime() {
+            var t = new Date();
+            return {
+                'Total': t,
+                'Hours': t.getHours() % 12 || 12,
+                'Minutes': t.getMinutes(),
+                'Seconds': t.getSeconds()
+            };
+        }
+
+        function Clock(countdown, callback) {
+            countdown = countdown ? new Date(Date.parse(countdown)) : false;
+            callback = callback || function(){};
+            
+            var updateFn = countdown ? getTimeRemaining : getTime;
+            this.el = document.createElement('div');
+            this.el.className = 'flip-clock';
+
+            var trackers = {},
+                t = updateFn(countdown),
+                key, timeinterval;
+
+            for (key in t) {
+                if (key === 'Total') { continue; }
+                trackers[key] = new CountdownTracker(key, t[key]);
+                this.el.appendChild(trackers[key].el);
+            }
+
+            var i = 0;
+            function updateClock() {
+                timeinterval = requestAnimationFrame(updateClock);
+                
+                if (i++ % 10) { return; }
+                
+                var t = updateFn(countdown);
+                if (t.Total < 0) {
+                    cancelAnimationFrame(timeinterval);
+                    for (key in trackers) {
+                        trackers[key].update(0);
+                    }
+                    callback();
+                    return;
+                }
+                
+                for (key in trackers) {
+                    trackers[key].update(t[key]);
+                }
+            }
+
+            setTimeout(updateClock, 500);
+        }
+
+        // Create a demo countdown (1 hour from now)
+        var deadline = new Date(Date.parse(new Date()) + 1 * 60 * 60 * 1000);
+        var countdownClock = new Clock(deadline, function(){ 
+            console.log('Countdown complete!');
+        });
+        document.body.appendChild(countdownClock.el);
+
+        // Create current time clock
+        var currentTimeClock = new Clock();
+        document.body.appendChild(currentTimeClock.el);
+    </script>
+</body>
+</html>
